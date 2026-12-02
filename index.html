@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>申教練SG｜高爾夫專業數據分析與雲端系統</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --primary: #0f3d2e;
+      --primary-light: #165b45;
+      --navy: #0f172a;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --green: #059669;
+      --green-bg: #d1fae5;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #09261c 100%);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: var(--gold);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 11px; color: #a7f3d0; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-header {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-header.gold { background: var(--gold); border-color: #f59e0b; color: #fff; }
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: rgba(0,0,0,0.28);
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); }
+    .seg-btn.active.women { background: #f43f5e; color: #fff; }
+
+    /* Container & Cards */
+    .container { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Student Upload Banner */
+    .upload-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .input-dark {
+      flex: 1;
+      min-width: 140px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .input-dark::placeholder { color: #94a3b8; }
+    .btn-upload {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-upload:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Hole Selector */
+    .hole-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .hole-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hole-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hole-btn.done { background: var(--green-bg); border-color: #6ee7b7; color: #065f46; }
+    .hole-btn.active.done { background: var(--primary); color: #fff; }
+
+    /* Lie & Club Buttons */
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .club-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .opt-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .opt-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .opt-btn.club.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Distance Input & Quick Chips */
+    .dist-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .dist-input {
+      flex: 1;
+      font-size: 22px;
+      font-weight: 800;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      text-align: center;
+      color: var(--navy);
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: #e2e8f0;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-main {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-holed {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 540px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-sub); font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 900; margin-top: 2px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--text-sub); font-weight: 800; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .badge.pos { background: var(--green-bg); color: #065f46; }
+    .badge.neg { background: var(--red-bg); color: #991b1b; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-item.active { color: var(--primary); background: #f0fdf4; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .hidden { display: none !important; }
+    .bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<script>
+  // 已為您自動綁定專屬 Google 試算表雲端接收網址
+  const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbwLltLRJFdSLcbsAKQnNpzKjaNvsPVC1HH3KxD3xKF0w4td7f7G4rtkfyRRoY1uQWQ5/exec";
+  const COACH_ADMIN_PASSCODE = "0968697111"; // 申教練管理後台預設密碼
+</script>
+
+<header class="header">
+  <div class="header-top">
+    <div class="brand">
+      <span class="brand-badge">SG</span>
+      <div>
+        <div class="brand-title">申教練SG 雲端分析儀</div>
+        <div class="brand-sub" id="courseSubtitle">台豐高爾夫俱樂部｜全碼制 (yd)</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header" onclick="openCourseModal()">換球場</button>
+      <button class="btn-header gold" onclick="openBookingModal()">預約檢測</button>
+    </div>
+  </div>
+  <div class="control-bar">
+    <div class="seg-group">
+      <button class="seg-btn active" id="btnMen" onclick="setGender('men')">男子 (Men)</button>
+      <button class="seg-btn" id="btnWomen" onclick="setGender('women')">女子 (Women)</button>
+    </div>
+    <div class="seg-group" id="benchmarkGroup">
+      <button class="seg-btn" data-bm="pro" onclick="setBenchmark('pro')">PGA</button>
+      <button class="seg-btn active" data-bm="scratch" onclick="setBenchmark('scratch')">零差點</button>
+      <button class="seg-btn" data-bm="hcp15" onclick="setBenchmark('hcp15')">差點15</button>
+      <button class="seg-btn" data-bm="hcp25" onclick="setBenchmark('hcp25')">差點25</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 學員一鍵上傳雲端列 -->
+  <div class="upload-bar">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:13px; font-weight:800; color:#6ee7b7;">☁️ 學員成績雲端同步（申教練即時檢視）</span>
+      <span id="cloudStatusBadge" style="font-size:11px; color:#6ee7b7;">🟢 雲端已連線</span>
+    </div>
+    <div class="upload-row">
+      <input type="text" id="studentNameInput" class="input-dark" placeholder="請輸入學員姓名（例：王小明）" onchange="saveStudentName(this.value)" />
+      <button class="btn-upload" id="btnUploadCloud" onclick="uploadRoundToCoach()">📤 上傳給申教練</button>
+    </div>
+  </div>
+
+  <!-- 分頁 1：逐洞記分 -->
+  <section id="tab-score">
+    <div class="card">
+      <div class="card-title">
+        <span>選擇洞號（1–18 洞）</span>
+        <span id="roundSummaryText" style="font-size:12px; color:var(--primary);">總桿：-- 桿</span>
+      </div>
+      <div class="hole-grid" id="holeGrid"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:8px 10px; border-radius:10px; border:1px solid var(--border);">
+        <div>
+          <strong id="curHoleTitle" style="font-size:15px;">第 1 洞</strong>
+          <span id="curHoleMeta" style="font-size:12px; color:var(--text-sub); margin-left:6px;">Par 4｜395 碼</span>
+        </div>
+        <button onclick="resetCurrentHole()" style="background:none; border:none; color:var(--red); font-size:12px; font-weight:700; cursor:pointer;">清空本洞</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="nextShotPrompt">記錄第 1 桿起點位置與距離</span>
+        <button onclick="startVoiceInput()" id="btnVoice" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🎤 語音輸入</button>
+      </div>
+
+      <div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">1. 球位 (Lie)</div>
+      <div class="pill-grid" id="lieGrid">
+        <button class="opt-btn active" data-lie="tee" onclick="selectLie('tee')">發球台</button>
+        <button class="opt-btn" data-lie="fairway" onclick="selectLie('fairway')">球道</button>
+        <button class="opt-btn" data-lie="rough" onclick="selectLie('rough')">長草</button>
+        <button class="opt-btn" data-lie="bunker" onclick="selectLie('bunker')">沙坑</button>
+        <button class="opt-btn" data-lie="green" onclick="selectLie('green')">果嶺</button>
+      </div>
+
+      <div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">2. 使用球桿（自動推薦，可手動點選）</div>
+      <div class="club-grid" id="clubGrid"></div>
+
+      <div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:4px;">3. 距離洞口剩餘碼數 (yd)</div>
+      <div class="dist-row">
+        <input type="number" id="distInput" class="dist-input" value="395" oninput="autoRecommendClub()" />
+        <span style="font-weight:800; font-size:15px;">碼</span>
+        <label style="display:flex; align-items:center; gap:4px; font-size:12px; font-weight:800; color:var(--red); background:var(--red-bg); padding:10px 8px; border-radius:10px; cursor:pointer;">
+          <input type="checkbox" id="penaltyCheck" /> +1罰桿
+        </label>
+      </div>
+
+      <div class="quick-chips" id="quickChips"></div>
+
+      <div class="action-row">
+        <button class="btn-main" onclick="recordShot(false)">記錄此位置（下一桿）</button>
+        <button class="btn-holed" onclick="recordShot(true)">⛳ 推進進洞 (Holed)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>本洞逐桿明細與 SG 計算</span></div>
+      <div id="holeShotsList"></div>
+    </div>
+  </section>
+
+  <!-- 分頁 2：SG 數據分析 -->
+  <section id="tab-analysis" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>四大維度 SG 得分總覽</span>
+        <button onclick="copyLineReport()" style="background:var(--green); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">📋 複製 LINE 戰報</button>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>五邊形能力雷達圖（vs 基準標竿）</span></div>
+      <div style="display:flex; justify-content:center;" id="radarContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>距離分層得失分診斷</span></div>
+      <div id="distanceBucketsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>各球桿實戰距離與 SG 效能</span></div>
+      <div id="clubStatsContainer"></div>
+    </div>
+
+    <div class="card" style="background:#fffbeb; border-color:#fde68a;">
+      <div class="card-title" style="color:#92400e;"><span>🤖 申教練 AI 練球處方箋</span></div>
+      <p id="aiCoachAdvice" style="font-size:13px; color:#78350f; line-height:1.6;"></p>
+      <button onclick="openBookingModal()" style="margin-top:10px; width:100%; background:var(--gold); color:#fff; border:none; padding:10px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer;">帶這份 SG 報告預約申教練 Foresight 檢測 →</button>
+    </div>
+  </section>
+
+  <!-- 分頁 3：球桿平均距離參考 -->
+  <section id="tab-clubs" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span id="clubRefTitle">台灣球友各級球桿平均總距離 (碼)</span>
+      </div>
+      <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">
+        依據 TrackMan / Foresight 實測數據校準（含落地滾動）。系統會自動並排您的本輪實測均距，協助檢視球桿間距是否重疊。
+      </p>
+      <div style="overflow-x:auto;">
+        <table id="clubRefTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 4：本機歷史紀錄 -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>我的本機歷史輪次</span>
+        <button onclick="archiveCurrentRound()" style="background:var(--primary); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">+ 封存本場紀錄</button>
+      </div>
+      <div id="localHistoryList"></div>
+    </div>
+  </section>
+
+  <!-- 分頁 5：申教練管理後台 -->
+  <section id="tab-coach" class="hidden">
+    <div class="card" id="coachLockCard">
+      <div class="card-title"><span>🔒 申教練雲端學員管理後台</span></div>
+      <p style="font-size:13px; color:var(--text-sub); margin-bottom:10px;">請輸入教練管理密碼以檢視所有學員上傳的 18 洞 SG 數據與短板報告。</p>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="coachPassInput" class="dist-input" style="font-size:15px;" placeholder="輸入教練密碼" />
+        <button class="btn-main" onclick="unlockCoachPanel()">解鎖後台</button>
+      </div>
+    </div>
+
+    <div id="coachDashboard" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>⚙️ Google 試算表雲端連線設定</span>
+          <button onclick="fetchCoachCloudRecords()" style="background:var(--primary); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🔄 重新整理名單</button>
+        </div>
+        <p style="font-size:12px; color:var(--text-sub); margin-bottom:6px;">已預設綁定您的 Google Apps Script 雲端接收站（如需更換可於下方修改）：</p>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="customApiUrlInput" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12px;" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button onclick="saveCustomApiUrl()" style="background:var(--navy); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">儲存網址</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📋 學員最新上傳成績總覽</span>
+          <span id="coachRecordCount" style="font-size:12px; color:var(--primary);">共 0 筆</span>
+        </div>
+        <div id="coachRecordsContainer">
+          <p style="font-size:13px; color:var(--text-muted); text-align:center; padding:20px 0;">點擊上方「重新整理名單」載入學員雲端數據</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 底部五分頁導覽 -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="score" onclick="switchTab('score')"><span>⛳</span><span>逐洞記分</span></button>
+  <button class="nav-item" data-tab="analysis" onclick="switchTab('analysis')"><span>📊</span><span>SG分析</span></button>
+  <button class="nav-item" data-tab="clubs" onclick="switchTab('clubs')"><span>📏</span><span>球桿距離</span></button>
+  <button class="nav-item" data-tab="history" onclick="switchTab('history')"><span>🗂️</span><span>我的紀錄</span></button>
+  <button class="nav-item" data-tab="coach" onclick="switchTab('coach')"><span>👨‍🏫</span><span>教練後台</span></button>
+</nav>
+
+<!-- 換球場彈窗 -->
+<div class="modal-backdrop" id="courseModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>選擇球場與開新輪次</span>
+      <button onclick="closeModal('courseModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
+    </div>
+    <div id="coursePresetsList" style="display:grid; gap:8px;"></div>
+  </div>
+</div>
+
+<!-- 申教練預約彈窗 -->
+<div class="modal-backdrop" id="bookingModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>🏆 申教練｜頂級 Foresight 資料檢測預約</span>
+      <button onclick="closeModal('bookingModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
+    </div>
+    <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px; font-size:13px;">
+      <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">台中地區｜Foresight 合作專業教練（申教練）</div>
+      <div style="margin-bottom:6px;">• <strong>單堂專屬資料檢測</strong>：<strong>NT$ 2,500 / 堂</strong>（針對 SG 弱項進行彈道、桿面與起飛角精準檢測）</div>
+      <div style="margin-bottom:8px;">• <strong>十堂完整數據優化課程</strong>：<strong>NT$ 20,000 / 10堂</strong>（系統化動作調整與下場距離階梯建立）</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
+        <span>LINE / 預約專線：<strong>0968697111</strong></span>
+        <button onclick="copyCoachPhone()" style="background:var(--primary); color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">複製號碼</button>
+      </div>
+    </div>
+    <div style="display:grid; gap:8px; font-size:13px;">
+      <input type="text" id="bookName" placeholder="您的姓名" style="padding:10px; border:1px solid var(--border); border-radius:8px;" />
+      <input type="text" id="bookContact" placeholder="聯絡電話或 LINE ID" style="padding:10px; border:1px solid var(--border); border-radius:8px;" />
+      <select id="bookPlan" style="padding:10px; border:1px solid var(--border); border-radius:8px;">
+        <option value="單堂資料檢測 (NT$ 2,500)">單堂專屬資料檢測 (NT$ 2,500)</option>
+        <option value="十堂完整優化課程 (NT$ 20,000)">十堂完整數據優化課程 (NT$ 20,000)</option>
+      </select>
+      <button onclick="copyBookingMessage()" style="background:var(--green); color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; font-size:14px; cursor:pointer;">📋 複製預約單並夾帶 SG 報告傳給申教練</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CLUBS = ["1W","3W","5W","4H","5I","6I","7I","8I","9I","PW","AW","SW","LW","PT"];
+  const LIE_NAMES = { tee:"發球台", fairway:"球道", rough:"長草", bunker:"沙坑", green:"果嶺" };
+
+  const COURSES = [
+    { name:"台豐高爾夫俱樂部 (藍梯)", pars:[4,4,3,5,4,3,4,5,4, 4,5,3,4,4,3,5,4,4], yards:[395,412,175,525,388,162,405,510,418, 390,535,168,402,380,185,518,396,422] },
+    { name:"台豐高爾夫俱樂部 (白梯)", pars:[4,4,3,5,4,3,4,5,4, 4,5,3,4,4,3,5,4,4], yards:[365,380,152,485,355,140,372,475,385, 360,495,145,370,350,160,480,365,390] },
+    { name:"台豐高爾夫俱樂部 (女子紅梯)", pars:[4,4,3,5,4,3,4,5,4, 4,5,3,4,4,3,5,4,4], yards:[310,322,125,420,298,115,315,410,325, 305,425,118,312,295,130,415,308,330] },
+    { name:"彰化高爾夫球場 (白梯)", pars:[4,4,5,3,4,4,3,5,4, 4,3,5,4,4,3,4,5,4], yards:[358,372,478,148,365,342,135,488,370, 362,155,492,350,368,142,375,482,380] },
+    { name:"全國花園鄉村俱樂部 (女子紅梯)", pars:[4,5,3,4,4,3,5,4,4, 4,3,5,4,4,3,4,5,4], yards:[305,418,120,312,295,112,415,308,320, 300,118,422,310,298,125,315,412,328] },
+    { name:"Foresight 模擬器標準 18 洞", pars:[4,4,3,5,4,3,4,5,4, 4,5,3,4,4,3,5,4,4], yards:[380,395,160,500,370,150,385,495,400, 375,510,155,385,365,170,505,380,405] }
+  ];
+
+  const CLUB_REF_DATA = {
+    men: [
+      { club:"1W (一號木)", pro:300, single:245, high:205 },
+      { club:"3W (三號木)", pro:265, single:215, high:180 },
+      { club:"5W (五號木)", pro:245, single:200, high:168 },
+      { club:"4H (小雞腿)", pro:230, single:185, high:158 },
+      { club:"5I (五號鐵)", pro:212, single:172, high:148 },
+      { club:"6I (六號鐵)", pro:198, single:160, high:138 },
+      { club:"7I (七號鐵)", pro:185, single:148, high:128 },
+      { club:"8I (八號鐵)", pro:172, single:136, high:118 },
+      { club:"9I (九號鐵)", pro:158, single:125, high:108 },
+      { club:"PW (P桿)", pro:142, single:112, high:96 },
+      { club:"AW (50°–52°)", pro:126, single:98, high:84 },
+      { club:"SW (56°)", pro:110, single:82, high:70 }
+    ],
+    women: [
+      { club:"1W (一號木)", pro:260, single:195, high:155 },
+      { club:"3W (三號木)", pro:228, single:170, high:138 },
+      { club:"5W (五號木)", pro:212, single:156, high:128 },
+      { club:"4H (小雞腿)", pro:198, single:144, high:118 },
+      { club:"7W / 5H", pro:185, single:132, high:108 },
+      { club:"6I (六號鐵)", pro:172, single:120, high:98 },
+      { club:"7I (七號鐵)", pro:160, single:110, high:90 },
+      { club:"8I (八號鐵)", pro:148, single:100, high:82 },
+      { club:"9I (九號鐵)", pro:135, single:90, high:74 },
+      { club:"PW (P桿)", pro:122, single:80, high:66 },
+      { club:"AW (50°–52°)", pro:108, single:68, high:56 },
+      { club:"SW (56°)", pro:94, single:56, high:46 }
+    ]
+  };
+
+  let state = {
+    gender: "men",
+    benchmark: "scratch",
+    studentName: "",
+    courseIndex: 0,
+    currentHole: 0,
+    selectedLie: "tee",
+    selectedClub: "1W",
+    holes: [],
+    history: [],
+    customApiUrl: ""
+  };
+
+  function getActiveApiUrl() {
+    return (state.customApiUrl && state.customApiUrl.trim()) || DEFAULT_CLOUD_API_URL;
+  }
+
+  function initSampleHoles(course) {
+    return course.pars.map((par, idx) => {
+      const y = course.yards[idx];
+      if (idx === 0) {
+        return {
+          par, yardage: y, holed: true,
+          shots: [
+            { lie:"tee", dist:y, club:"1W", penalty:false },
+            { lie:"fairway", dist:145, club:"7I", penalty:false },
+            { lie:"green", dist:6, club:"PT", penalty:false },
+            { lie:"green", dist:1, club:"PT", penalty:false }
+          ]
+        };
+      }
+      if (idx === 1) {
+        return {
+          par, yardage: y, holed: true,
+          shots: [
+            { lie:"tee", dist:y, club:"1W", penalty:false },
+            { lie:"rough", dist:165, club:"6I", penalty:false },
+            { lie:"bunker", dist:18, club:"SW", penalty:false },
+            { lie:"green", dist:3, club:"PT", penalty:false }
+          ]
+        };
+      }
+      return { par, yardage: y, holed: false, shots: [] };
+    });
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("coach_shen_sg_cloud_v1");
+      if (saved) {
+        state = { ...state, ...JSON.parse(saved) };
+      } else {
+        state.holes = initSampleHoles(COURSES[0]);
+      }
+    } catch (e) {
+      state.holes = initSampleHoles(COURSES[0]);
+    }
+    document.getElementById("studentNameInput").value = state.studentName || "";
+    document.getElementById("customApiUrlInput").value = state.customApiUrl || DEFAULT_CLOUD_API_URL;
+    updateCloudStatusUI();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("coach_shen_sg_cloud_v1", JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function saveStudentName(val) {
+    state.studentName = val.trim();
+    saveState();
+  }
+
+  function saveCustomApiUrl() {
+    state.customApiUrl = document.getElementById("customApiUrlInput").value.trim();
+    saveState();
+    updateCloudStatusUI();
+    alert("雲端接收網址已儲存！");
+  }
+
+  function updateCloudStatusUI() {
+    const url = getActiveApiUrl();
+    const badge = document.getElementById("cloudStatusBadge");
+    if (url) {
+      badge.textContent = "🟢 雲端已連線";
+      badge.style.color = "#6ee7b7";
+    } else {
+      badge.textContent = "🟡 本機模式（未綁定試算表網址）";
+      badge.style.color = "#fde68a";
+    }
+  }
+
+  function getExpectedStrokes(lie, distYards, gender, benchmark) {
+    if (distYards <= 0) return 0;
+    const isWomen = gender === "women";
+    const scaleMap = {
+      men: { pro: 1.0, scratch: 1.08, hcp15: 1.24, hcp25: 1.42 },
+      women: { pro: 1.12, scratch: 1.25, hcp15: 1.45, hcp25: 1.66 }
+    };
+    const mult = scaleMap[gender][benchmark] || 1.08;
+
+    if (lie === "green") {
+      let basePutt = 1.0;
+      if (distYards <= 1) basePutt = 1.04;
+      else if (distYards <= 2) basePutt = 1.32;
+      else if (distYards <= 3) basePutt = 1.56;
+      else if (distYards <= 5) basePutt = 1.82;
+      else if (distYards <= 8) basePutt = 2.02;
+      else if (distYards <= 12) basePutt = 2.18;
+      else basePutt = 2.35 + (distYards - 12) * 0.015;
+      return Number((basePutt * (1 + (mult - 1) * 0.35)).toFixed(2));
+    }
+
+    const lieAdd = { tee: 0, fairway: 0.04, rough: 0.24, bunker: 0.38 }[lie] || 0.05;
+    let baseFull = 2.15 + (distYards / (isWomen ? 195 : 245)) * 1.45;
+    if (distYards <= 30) baseFull = 2.12 + (distYards / 30) * 0.32;
+    else if (distYards <= 100) baseFull = 2.44 + ((distYards - 30) / 70) * 0.36;
+
+    return Number(((baseFull + lieAdd) * mult).toFixed(2));
+  }
+
+  function computeFullMetrics() {
+    let sgOTT = 0, sgAPP = 0, sgARG = 0, sgPUTT = 0;
+    let totalStrokes = 0, completedHoles = 0;
+    const buckets = state.gender === "women"
+      ? [
+          { label:"0–25碼 (果嶺邊)", min:0, max:25, sum:0, count:0 },
+          { label:"25–55碼 (S桿控距)", min:25, max:55, sum:0, count:0 },
+          { label:"55–85碼 (挖起/短鐵)", min:55, max:85, sum:0, count:0 },
+          { label:"85–115碼 (7–9號鐵)", min:85, max:115, sum:0, count:0 },
+          { label:"115–145碼 (小雞腿/球道木)", min:115, max:145, sum:0, count:0 },
+          { label:"145碼+ (長距離進攻)", min:145, max:9999, sum:0, count:0 }
+        ]
+      : [
+          { label:"0–30碼 (果嶺邊)", min:0, max:30, sum:0, count:0 },
+          { label:"30–75碼 (挖起桿)", min:30, max:75, sum:0, count:0 },
+          { label:"75–120碼 (短鐵桿)", min:75, max:120, sum:0, count:0 },
+          { label:"120–160碼 (中鐵桿)", min:120, max:160, sum:0, count:0 },
+          { label:"160–200碼 (長鐵/混合)", min:160, max:200, sum:0, count:0 },
+          { label:"200碼+ (木桿進攻)", min:200, max:9999, sum:0, count:0 }
+        ];
+
+    const clubStats = {};
+
+    state.holes.forEach(h => {
+      if (!h.shots || h.shots.length === 0) return;
+      if (h.holed) {
+        completedHoles++;
+        h.shots.forEach(s => { totalStrokes += 1 + (s.penalty ? 1 : 0); });
+      }
+      for (let i = 0; i < h.shots.length; i++) {
+        const cur = h.shots[i];
+        const next = h.shots[i + 1];
+        if (!next && !h.holed) continue;
+
+        const expStart = getExpectedStrokes(cur.lie, cur.dist, state.gender, state.benchmark);
+        const expEnd = next ? getExpectedStrokes(next.lie, next.dist, state.gender, state.benchmark) : 0;
+        const cost = 1 + (cur.penalty ? 1 : 0);
+        const sg = Number((expStart - expEnd - cost).toFixed(2));
+        cur.sg = sg;
+
+        if (cur.lie === "green") sgPUTT += sg;
+        else if (cur.lie === "tee" && h.par >= 4) sgOTT += sg;
+        else if (cur.dist <= 30) sgARG += sg;
+        else sgAPP += sg;
+
+        if (cur.lie !== "green") {
+          const b = buckets.find(bk => cur.dist > bk.min && cur.dist <= bk.max) || buckets[0];
+          b.sum += sg;
+          b.count++;
+        }
+
+        const cName = cur.club || "未選";
+        if (!clubStats[cName]) clubStats[cName] = { count:0, distSum:0, distCount:0, sgSum:0 };
+        clubStats[cName].count++;
+        clubStats[cName].sgSum += sg;
+        if (!cur.penalty && cur.lie !== "green") {
+          const endDist = next ? next.dist : 0;
+          const traveled = Math.max(0, cur.dist - endDist);
+          clubStats[cName].distSum += traveled;
+          clubStats[cName].distCount++;
+        }
+      }
+    });
+
+    const sgTotal = Number((sgOTT + sgAPP + sgARG + sgPUTT).toFixed(2));
+    return {
+      sgOTT: Number(sgOTT.toFixed(2)),
+      sgAPP: Number(sgAPP.toFixed(2)),
+      sgARG: Number(sgARG.toFixed(2)),
+      sgPUTT: Number(sgPUTT.toFixed(2)),
+      sgTotal,
+      totalStrokes,
+      completedHoles,
+      buckets,
+      clubStats
+    };
+  }
+
+  function setGender(g) {
+    state.gender = g;
+    document.getElementById("btnMen").className = "seg-btn" + (g === "men" ? " active" : "");
+    document.getElementById("btnWomen").className = "seg-btn" + (g === "women" ? " active women" : "");
+    document.querySelector('[data-bm="pro"]').textContent = g === "women" ? "LPGA" : "PGA";
+    saveState();
+    renderAll();
+  }
+
+  function setBenchmark(bm) {
+    state.benchmark = bm;
+    document.querySelectorAll("#benchmarkGroup .seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.bm === bm);
+    });
+    saveState();
+    renderAll();
+  }
+
+  function selectHole(idx) {
+    state.currentHole = idx;
+    const h = state.holes[idx];
+    if (h.shots.length === 0) {
+      selectLie("tee");
+      document.getElementById("distInput").value = h.yardage;
+    } else {
+      const last = h.shots[h.shots.length - 1];
+      selectLie(last.lie === "green" ? "green" : "fairway");
+      document.getElementById("distInput").value = Math.max(1, Math.round(last.dist * 0.25));
+    }
+    autoRecommendClub();
+    renderScoreTab();
+  }
+
+  function selectLie(lie) {
+    state.selectedLie = lie;
+    document.querySelectorAll("#lieGrid .opt-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.lie === lie);
+    });
+    renderQuickChips();
+    autoRecommendClub();
+  }
+
+  function selectClub(club) {
+    state.selectedClub = club;
+    document.querySelectorAll("#clubGrid .opt-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.club === club);
+    });
+  }
+
+  function autoRecommendClub() {
+    const dist = Number(document.getElementById("distInput").value) || 0;
+    const isWomen = state.gender === "women";
+    let rec = "7I";
+    if (state.selectedLie === "green") rec = "PT";
+    else if (state.selectedLie === "bunker" && dist <= 35) rec = "SW";
+    else if (state.selectedLie === "tee" && dist >= (isWomen ? 185 : 230)) rec = "1W";
+    else if (dist <= 25) rec = "SW";
+    else if (dist <= (isWomen ? 58 : 85)) rec = "SW";
+    else if (dist <= (isWomen ? 72 : 108)) rec = "PW";
+    else if (dist <= (isWomen ? 84 : 125)) rec = "9I";
+    else if (dist <= (isWomen ? 95 : 138)) rec = "8I";
+    else if (dist <= (isWomen ? 108 : 150)) rec = "7I";
+    else if (dist <= (isWomen ? 120 : 162)) rec = "6I";
+    else if (dist <= (isWomen ? 138 : 185)) rec = "4H";
+    else if (dist <= (isWomen ? 158 : 205)) rec = "5W";
+    else rec = "3W";
+    selectClub(rec);
+  }
+
+  function renderQuickChips() {
+    const container = document.getElementById("quickChips");
+    let vals = [];
+    if (state.selectedLie === "green") {
+      vals = [1, 2, 3, 5, 8, 12, 18];
+    } else if (state.gender === "women") {
+      vals = [175, 145, 120, 95, 70, 45, 20];
+    } else {
+      vals = [240, 200, 165, 140, 110, 75, 25];
+    }
+    container.innerHTML = vals.map(v =>
+      `<button class="chip" onclick="setQuickDist(${v})">${v} 碼</button>`
+    ).join("");
+  }
+
+  function setQuickDist(v) {
+    document.getElementById("distInput").value = v;
+    autoRecommendClub();
+  }
+
+  function recordShot(isHoled) {
+    const h = state.holes[state.currentHole];
+    const dist = Math.max(1, Number(document.getElementById("distInput").value) || 0);
+    const penalty = document.getElementById("penaltyCheck").checked;
+
+    h.shots.push({
+      lie: state.selectedLie,
+      dist,
+      club: state.selectedClub,
+      penalty
+    });
+    document.getElementById("penaltyCheck").checked = false;
+
+    if (isHoled) {
+      h.holed = true;
+      saveState();
+      if (state.currentHole < 17) {
+        selectHole(state.currentHole + 1);
+      } else {
+        renderAll();
+        alert("🎉 恭喜完成 18 洞！可點擊上方「上傳給申教練」或切換至「SG分析」查看完整報告。");
+      }
+      return;
+    }
+
+    if (dist <= 20 && state.selectedLie !== "green") {
+      selectLie("green");
+      document.getElementById("distInput").value = 4;
+    } else if (state.selectedLie === "tee") {
+      selectLie("fairway");
+      document.getElementById("distInput").value = Math.max(15, dist - (state.gender === "women" ? 165 : 225));
+    } else {
+      selectLie("green");
+      document.getElementById("distInput").value = 5;
+    }
+    autoRecommendClub();
+    saveState();
+    renderAll();
+  }
+
+  function resetCurrentHole() {
+    const h = state.holes[state.currentHole];
+    h.shots = [];
+    h.holed = false;
+    selectLie("tee");
+    document.getElementById("distInput").value = h.yardage;
+    autoRecommendClub();
+    saveState();
+    renderAll();
+  }
+
+  function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("您的瀏覽器不支援語音辨識，請直接使用下方按鈕點選。");
+      return;
+    }
+    const rec = new SpeechRecognition();
+    rec.lang = "zh-TW";
+    const btn = document.getElementById("btnVoice");
+    btn.textContent = "🎙️ 請說話...";
+    rec.onresult = (e) => {
+      const text = e.results[0][0].transcript;
+      const numMatch = text.match(/\d+/);
+      if (numMatch) document.getElementById("distInput").value = numMatch[0];
+      if (text.includes("果嶺")) selectLie("green");
+      else if (text.includes("沙坑")) selectLie("bunker");
+      else if (text.includes("長草")) selectLie("rough");
+      else if (text.includes("球道")) selectLie("fairway");
+      else if (text.includes("發球")) selectLie("tee");
+      if (text.includes("進洞")) recordShot(true);
+      else autoRecommendClub();
+      btn.textContent = "🎤 語音輸入";
+    };
+    rec.onerror = () => { btn.textContent = "🎤 語音輸入"; };
+    rec.start();
+  }
+
+  async function uploadRoundToCoach() {
+    const apiUrl = getActiveApiUrl();
+    const studentName = document.getElementById("studentNameInput").value.trim();
+    if (!studentName) {
+      alert("請先輸入學員姓名，再點擊上傳給申教練！");
+      document.getElementById("studentNameInput").focus();
+      return;
+    }
+
+    const metrics = computeFullMetrics();
+    const course = COURSES[state.courseIndex];
+    const sortedBuckets = [...metrics.buckets].filter(b => b.count > 0).sort((a,b) => a.sum - b.sum);
+    const weakness = sortedBuckets.length > 0 ? `${sortedBuckets[0].label} (${fmtSG(sortedBuckets[0].sum)})` : "數據累積中";
+
+    const payload = {
+      studentName,
+      gender: state.gender,
+      benchmark: state.benchmark,
+      courseName: course.name,
+      totalStrokes: metrics.totalStrokes,
+      completedHoles: metrics.completedHoles,
+      sgTotal: metrics.sgTotal,
+      sgOTT: metrics.sgOTT,
+      sgAPP: metrics.sgAPP,
+      sgARG: metrics.sgARG,
+      sgPUTT: metrics.sgPUTT,
+      weakness,
+      holes: state.holes
+    };
+
+    const btn = document.getElementById("btnUploadCloud");
+    btn.disabled = true;
+    btn.textContent = "上傳中...";
+
+    try {
+      await fetch(apiUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      alert(`✅ 已成功將「${studentName}」的 SG 成績上傳給申教練！`);
+    } catch (err) {
+      alert("上傳失敗，請確認網路連線是否正常。");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "📤 上傳給申教練";
+    }
+  }
+
+  function unlockCoachPanel() {
+    const pass = document.getElementById("coachPassInput").value.trim();
+    if (pass === COACH_ADMIN_PASSCODE) {
+      document.getElementById("coachLockCard").classList.add("hidden");
+      document.getElementById("coachDashboard").classList.remove("hidden");
+      fetchCoachCloudRecords();
+    } else {
+      alert("密碼錯誤，請重新輸入。");
+    }
+  }
+
+  async function fetchCoachCloudRecords() {
+    const apiUrl = getActiveApiUrl();
+    const container = document.getElementById("coachRecordsContainer");
+    container.innerHTML = `<p style="color:var(--text-sub); font-size:13px; text-align:center; padding:16px;">正在從 Google 試算表讀取最新學員數據...</p>`;
+    try {
+      const res = await fetch(apiUrl);
+      const json = await res.json();
+      const records = json.records || [];
+      document.getElementById("coachRecordCount").textContent = `共 ${records.length} 筆`;
+      if (records.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:16px;">目前尚無學員上傳紀錄。</p>`;
+        return;
+      }
+      window._coachRecordsCache = records;
+      container.innerHTML = records.map((r, idx) => `
+        <div style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:8px; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div>
+              <strong style="font-size:15px; color:var(--navy);">${r.studentName}</strong>
+              <span style="font-size:11px; background:#e2e8f0; padding:2px 6px; border-radius:4px; margin-left:4px;">${r.gender === "women" ? "女子" : "男子"}｜${r.benchmark}</span>
+            </div>
+            <span style="font-size:11px; color:var(--text-muted);">${r.uploadedAt || ""}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-sub); margin-bottom:6px;">球場：${r.courseName}｜完賽 ${r.completedHoles || 0} 洞｜總桿：<strong>${r.totalStrokes}</strong></div>
+          <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:4px; text-align:center; font-size:11px; margin-bottom:8px;">
+            <div style="background:#fff; padding:4px; border-radius:6px;">總SG<br><strong class="${r.sgTotal>=0?'pos':'neg'}">${fmtSG(r.sgTotal)}</strong></div>
+            <div style="background:#fff; padding:4px; border-radius:6px;">開球<br><strong class="${r.sgOTT>=0?'pos':'neg'}">${fmtSG(r.sgOTT)}</strong></div>
+            <div style="background:#fff; padding:4px; border-radius:6px;">攻果嶺<br><strong class="${r.sgAPP>=0?'pos':'neg'}">${fmtSG(r.sgAPP)}</strong></div>
+            <div style="background:#fff; padding:4px; border-radius:6px;">果嶺邊<br><strong class="${r.sgARG>=0?'pos':'neg'}">${fmtSG(r.sgARG)}</strong></div>
+            <div style="background:#fff; padding:4px; border-radius:6px;">推桿<br><strong class="${r.sgPUTT>=0?'pos':'neg'}">${fmtSG(r.sgPUTT)}</strong></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:#b45309; font-weight:700;">短板：${r.weakness}</span>
+            <button onclick="inspectStudentRecord(${idx})" style="background:var(--primary); color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">載入圖表檢視</button>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      container.innerHTML = `<p style="color:var(--red); font-size:13px; text-align:center; padding:16px;">讀取失敗，請確認 Apps Script 部署權限已設為「所有人」。</p>`;
+    }
+  }
+
+  function inspectStudentRecord(idx) {
+    const r = window._coachRecordsCache[idx];
+    if (!r || !r.holes) return;
+    state.holes = r.holes;
+    state.gender = r.gender || "men";
+    state.benchmark = r.benchmark || "scratch";
+    state.studentName = r.studentName || "";
+    document.getElementById("studentNameInput").value = state.studentName;
+    setGender(state.gender);
+    setBenchmark(state.benchmark);
+    switchTab("analysis");
+    alert(`已載入學員「${r.studentName}」的完整數據至分析儀表板！`);
+  }
+
+  function fmtSG(v) {
+    const n = Number(v) || 0;
+    return (n > 0 ? "+" : "") + n.toFixed(2);
+  }
+
+  function renderScoreTab() {
+    const course = COURSES[state.courseIndex];
+    document.getElementById("courseSubtitle").textContent = `${course.name}｜全碼制 (yd)`;
+
+    const holeGrid = document.getElementById("holeGrid");
+    holeGrid.innerHTML = state.holes.map((h, i) => `
+      <button class="hole-btn ${i === state.currentHole ? 'active' : ''} ${h.holed ? 'done' : ''}" onclick="selectHole(${i})">
+        ${i + 1}<br><span style="font-size:10px; font-weight:500;">P${h.par}</span>
+      </button>
+    `).join("");
+
+    const cur = state.holes[state.currentHole];
+    document.getElementById("curHoleTitle").textContent = `第 ${state.currentHole + 1} 洞`;
+    document.getElementById("curHoleMeta").textContent = `Par ${cur.par}｜${cur.yardage} 碼`;
+    document.getElementById("nextShotPrompt").textContent = `記錄第 ${cur.shots.length + 1} 桿起點位置與距離`;
+
+    const metrics = computeFullMetrics();
+    document.getElementById("roundSummaryText").textContent = `已完賽 ${metrics.completedHoles} 洞｜總桿：${metrics.totalStrokes} 桿`;
+
+    const list = document.getElementById("holeShotsList");
+    if (cur.shots.length === 0) {
+      list.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px 0;">本洞尚無擊球紀錄，請在上方輸入第 1 桿。</p>`;
+    } else {
+      list.innerHTML = `<table>
+        <thead><tr><th>桿數</th><th>起點位置</th><th>球桿</th><th>剩餘距離</th><th>SG 得分</th></tr></thead>
+        <tbody>
+          ${cur.shots.map((s, idx) => `
+            <tr>
+              <td>第 ${idx + 1} 桿 ${s.penalty ? '<span style="color:var(--red);">(+1罰)</span>' : ''}</td>
+              <td>${LIE_NAMES[s.lie]}</td>
+              <td><strong>${s.club || '-'}</strong></td>
+              <td>${s.dist} 碼</td>
+              <td>${s.sg !== undefined ? `<span class="badge ${s.sg >= 0 ? 'pos' : 'neg'}">${fmtSG(s.sg)}</span>` : '--'}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+    }
+  }
+
+  function renderAnalysisTab() {
+    const m = computeFullMetrics();
+    document.getElementById("kpiGrid").innerHTML = `
+      <div class="kpi-box"><div class="kpi-label">開球 (OTT)</div><div class="kpi-val ${m.sgOTT>=0?'pos':'neg'}">${fmtSG(m.sgOTT)}</div></div>
+      <div class="kpi-box"><div class="kpi-label">攻果嶺 (APP)</div><div class="kpi-val ${m.sgAPP>=0?'pos':'neg'}">${fmtSG(m.sgAPP)}</div></div>
+      <div class="kpi-box"><div class="kpi-label">果嶺邊 (ARG)</div><div class="kpi-val ${m.sgARG>=0?'pos':'neg'}">${fmtSG(m.sgARG)}</div></div>
+      <div class="kpi-box"><div class="kpi-label">推桿 (PUTT)</div><div class="kpi-val ${m.sgPUTT>=0?'pos':'neg'}">${fmtSG(m.sgPUTT)}</div></div>
+    `;
+
+    const vals = [m.sgOTT, m.sgAPP, m.sgARG, m.sgPUTT, m.sgTotal / 2];
+    const labels = ["開球 OTT", "攻果嶺 APP", "果嶺邊 ARG", "推桿 PUTT", "綜合得分"];
+    const cx = 130, cy = 125, rMax = 82;
+    const pts = vals.map((v, i) => {
+      const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+      const norm = Math.max(0.15, Math.min(1.0, 0.55 + v * 0.12));
+      return `${cx + rMax * norm * Math.cos(ang)},${cy + rMax * norm * Math.sin(ang)}`;
+    }).join(" ");
+
+    const basePts = [0,1,2,3,4].map(i => {
+      const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+      return `${cx + rMax * 0.55 * Math.cos(ang)},${cy + rMax * 0.55 * Math.sin(ang)}`;
+    }).join(" ");
+
+    const labelTags = labels.map((lb, i) => {
+      const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+      const lx = cx + (rMax + 24) * Math.cos(ang);
+      const ly = cy + (rMax + 18) * Math.sin(ang);
+      return `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${lb}</text>`;
+    }).join("");
+
+    document.getElementById("radarContainer").innerHTML = `
+      <svg width="260" height="250" viewBox="0 0 260 250">
+        <circle cx="${cx}" cy="${cy}" r="${rMax}" fill="none" stroke="#e2e8f0" />
+        <circle cx="${cx}" cy="${cy}" r="${rMax*0.55}" fill="none" stroke="#94a3b8" stroke-dasharray="3,3" />
+        <polygon points="${basePts}" fill="rgba(148,163,184,0.12)" stroke="#94a3b8" stroke-width="1.5" />
+        <polygon points="${pts}" fill="rgba(5,150,105,0.28)" stroke="#059669" stroke-width="2.5" />
+        ${labelTags}
+      </svg>
+    `;
+
+    document.getElementById("distanceBucketsContainer").innerHTML = m.buckets.map(b => {
+      const pct = Math.min(100, Math.abs(b.sum) * 28);
+      return `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <span>${b.label} <span style="color:var(--text-muted);">(${b.count}桿)</span></span>
+            <span class="${b.sum >= 0 ? 'pos' : 'neg'}">${fmtSG(b.sum)}</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${b.sum>=0?'var(--green)':'var(--red)'};"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    const clubKeys = Object.keys(m.clubStats);
+    document.getElementById("clubStatsContainer").innerHTML = clubKeys.length === 0
+      ? `<p style="font-size:12px; color:var(--text-muted);">尚無已完賽球桿統計。</p>`
+      : `<table>
+          <thead><tr><th>球桿</th><th>使用次數</th><th>實打均距</th><th>累計 SG</th></tr></thead>
+          <tbody>
+            ${clubKeys.map(k => {
+              const cs = m.clubStats[k];
+              const avgD = cs.distCount > 0 ? Math.round(cs.distSum / cs.distCount) + " 碼" : "-";
+              return `<tr><td><strong>${k}</strong></td><td>${cs.count} 桿</td><td>${avgD}</td><td><span class="badge ${cs.sgSum>=0?'pos':'neg'}">${fmtSG(cs.sgSum)}</span></td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+
+    const sorted = [...m.buckets].filter(b => b.count > 0).sort((a,b) => a.sum - b.sum);
+    const worst = sorted[0];
+    document.getElementById("aiCoachAdvice").innerHTML = worst
+      ? `目前最大失分區間為「<strong>${worst.label}</strong>」（累計 <strong>${fmtSG(worst.sum)} 桿</strong>）。建議下次至練習場或預約申教練 <strong>Foresight 資料檢測</strong>時，優先針對此距離區間的起飛角、倒旋量與落點散佈進行校正，預計每場可直接省下 2–4 桿。`
+      : `請先在「逐洞記分」完成至少 1 洞擊球紀錄，系統將自動為您生成專屬 SG 診斷處方箋。`;
+  }
+
+  function renderClubRefTab() {
+    const m = computeFullMetrics();
+    const list = CLUB_REF_DATA[state.gender];
+    document.getElementById("clubRefTitle").textContent =
+      state.gender === "women" ? "台灣女子球友各級球桿平均總距離 (碼)" : "台灣男子球友各級球桿平均總距離 (碼)";
+
+    document.getElementById("clubRefTable").innerHTML = `
+      <thead>
+        <tr>
+          <th>球桿</th>
+          <th>${state.gender === "women" ? "LPGA職業" : "PGA職業"}</th>
+          <th>單差點</th>
+          <th>高差點</th>
+          <th>我的實測</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(row => {
+          const code = row.club.split(" ")[0];
+          const myStat = m.clubStats[code];
+          const myDist = (myStat && myStat.distCount > 0) ? Math.round(myStat.distSum / myStat.distCount) + " 碼" : "--";
+          return `
+            <tr>
+              <td><strong>${row.club}</strong></td>
+              <td style="color:var(--primary); font-weight:700;">${row.pro} 碼</td>
+              <td style="font-weight:700;">${row.single} 碼</td>
+              <td style="color:var(--text-sub);">${row.high} 碼</td>
+              <td><strong style="color:var(--gold);">${myDist}</strong></td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    `;
+  }
+
+  function renderHistoryTab() {
+    const el = document.getElementById("localHistoryList");
+    if (!state.history || state.history.length === 0) {
+      el.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px 0;">尚無封存紀錄，打完 18 洞後可點擊右上角「封存本場紀錄」。</p>`;
+      return;
+    }
+    el.innerHTML = state.history.map((h, i) => `
+      <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-size:13px;">${h.courseName}</strong>
+          <div style="font-size:11px; color:var(--text-sub);">${h.date}｜總桿 ${h.totalStrokes}｜SG ${fmtSG(h.sgTotal)}</div>
+        </div>
+        <button onclick="deleteHistory(${i})" style="border:none; background:var(--red-bg); color:var(--red); padding:5px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">刪除</button>
+      </div>
+    `).join("");
+  }
+
+  function archiveCurrentRound() {
+    const m = computeFullMetrics();
+    state.history.unshift({
+      date: new Date().toLocaleDateString("zh-TW"),
+      courseName: COURSES[state.courseIndex].name,
+      totalStrokes: m.totalStrokes,
+      sgTotal: m.sgTotal
+    });
+    saveState();
+    renderHistoryTab();
+    alert("已封存至本機歷史紀錄！");
+  }
+
+  function deleteHistory(i) {
+    state.history.splice(i, 1);
+    saveState();
+    renderHistoryTab();
+  }
+
+  function switchTab(tab) {
+    ["score","analysis","clubs","history","coach"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+    renderAll();
+  }
+
+  function openCourseModal() {
+    document.getElementById("coursePresetsList").innerHTML = COURSES.map((c, idx) => `
+      <button onclick="selectCourse(${idx})" style="text-align:left; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#f8fafc; cursor:pointer;">
+        <div style="font-weight:800; font-size:14px; color:var(--navy);">${c.name}</div>
+        <div style="font-size:11px; color:var(--text-sub);">總標準桿 Par ${c.pars.reduce((a,b)=>a+b,0)}｜總碼數 ${c.yards.reduce((a,b)=>a+b,0)} 碼</div>
+      </button>
+    `).join("");
+    document.getElementById("courseModal").classList.add("open");
+  }
+
+  function selectCourse(idx) {
+    if (!confirm("切換球場將會清空目前記分板開始新輪次，確定嗎？")) return;
+    state.courseIndex = idx;
+    state.currentHole = 0;
+    state.holes = COURSES[idx].pars.map((par, i) => ({ par, yardage: COURSES[idx].yards[i], holed: false, shots: [] }));
+    if (COURSES[idx].name.includes("女子")) setGender("women");
+    saveState();
+    closeModal("courseModal");
+    selectHole(0);
+  }
+
+  function openBookingModal() {
+    document.getElementById("bookName").value = state.studentName || "";
+    document.getElementById("bookingModal").classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function copyCoachPhone() {
+    navigator.clipboard.writeText("0968697111");
+    alert("已複製申教練 LINE / 電話號碼：0968697111");
+  }
+
+  function copyLineReport() {
+    const m = computeFullMetrics();
+    const name = state.studentName || "未填姓名";
+    const text = `【申教練SG 實戰檢測戰報】\n學員：${name} (${state.gender === "women" ? "女子" : "男子"})\n球場：${COURSES[state.courseIndex].name}\n完賽：${m.completedHoles}洞｜總桿：${m.totalStrokes}桿\nSG總計：${fmtSG(m.sgTotal)}\n• 開球 OTT：${fmtSG(m.sgOTT)}\n• 攻果嶺 APP：${fmtSG(m.sgAPP)}\n• 果嶺邊 ARG：${fmtSG(m.sgARG)}\n• 推桿 PUTT：${fmtSG(m.sgPUTT)}`;
+    navigator.clipboard.writeText(text);
+    alert("已複製 LINE 戰報，可直接貼上傳送！");
+  }
+
+  function copyBookingMessage() {
+    const m = computeFullMetrics();
+    const name = document.getElementById("bookName").value || "學員";
+    const contact = document.getElementById("bookContact").value || "未填";
+    const plan = document.getElementById("bookPlan").value;
+    const text = `申教練您好，我想預約課程！\n• 姓名：${name}\n• 聯絡/LINE：${contact}\n• 預約方案：${plan}\n• 近期下場SG摘要：總桿${m.totalStrokes}桿 (OTT ${fmtSG(m.sgOTT)} / APP ${fmtSG(m.sgAPP)} / ARG ${fmtSG(m.sgARG)} / PUTT ${fmtSG(m.sgPUTT)})`;
+    navigator.clipboard.writeText(text);
+    alert("已複製完整預約申請訊息！請直接貼到申教練 LINE (0968697111) 敲定時間。");
+  }
+
+  function renderAll() {
+    document.getElementById("clubGrid").innerHTML = CLUBS.map(c =>
+      `<button class="opt-btn club ${state.selectedClub === c ? 'active' : ''}" data-club="${c}" onclick="selectClub('${c}')">${c}</button>`
+    ).join("");
+    renderQuickChips();
+    renderScoreTab();
+    renderAnalysisTab();
+    renderClubRefTab();
+    renderHistoryTab();
+  }
+
+  loadState();
+  renderAll();
+</script>
+</body>
+</html>
