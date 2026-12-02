@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>申教練SG｜高爾夫專業數據分析與雲端系統</title>
+  <title>申教練SG｜高爾夫專業數據分析與雲端預約系統</title>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -32,7 +32,6 @@
       padding-bottom: 84px;
       line-height: 1.45;
     }
-    /* Header */
     .header {
       background: linear-gradient(135deg, var(--primary) 0%, #09261c 100%);
       color: #fff;
@@ -98,7 +97,6 @@
     .seg-btn.active { background: #fff; color: var(--primary); }
     .seg-btn.active.women { background: #f43f5e; color: #fff; }
 
-    /* Container & Cards */
     .container { max-width: 760px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--bg-card);
@@ -118,7 +116,6 @@
       align-items: center;
     }
 
-    /* Student Upload Banner */
     .upload-bar {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
@@ -158,7 +155,6 @@
     }
     .btn-upload:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Hole Selector */
     .hole-grid {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
@@ -179,7 +175,6 @@
     .hole-btn.done { background: var(--green-bg); border-color: #6ee7b7; color: #065f46; }
     .hole-btn.active.done { background: var(--primary); color: #fff; }
 
-    /* Lie & Club Buttons */
     .pill-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -203,17 +198,9 @@
       cursor: pointer;
       text-align: center;
     }
-    .opt-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
-    .opt-btn.club.active {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
+    .opt-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .opt-btn.club.active { background: var(--primary); border-color: var(--primary); }
 
-    /* Distance Input & Quick Chips */
     .dist-row {
       display: flex;
       gap: 8px;
@@ -272,7 +259,6 @@
       cursor: pointer;
     }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -293,7 +279,6 @@
     .pos { color: var(--green); }
     .neg { color: var(--red); }
 
-    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; color: var(--text-sub); font-weight: 800; }
@@ -307,7 +292,6 @@
     .badge.pos { background: var(--green-bg); color: #065f46; }
     .badge.neg { background: var(--red-bg); color: #991b1b; }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -335,7 +319,6 @@
     }
     .nav-item.active { color: var(--primary); background: #f0fdf4; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -352,9 +335,19 @@
       border-radius: 16px;
       max-width: 480px;
       width: 100%;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
       padding: 18px;
+    }
+    .form-label { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; display: block; }
+    .form-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      font-family: inherit;
     }
     .hidden { display: none !important; }
     .bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
@@ -364,9 +357,8 @@
 <body>
 
 <script>
-  // 已為您自動綁定專屬 Google 試算表雲端接收網址
   const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbwLltLRJFdSLcbsAKQnNpzKjaNvsPVC1HH3KxD3xKF0w4td7f7G4rtkfyRRoY1uQWQ5/exec";
-  const COACH_ADMIN_PASSCODE = "0968697111"; // 申教練管理後台預設密碼
+  const COACH_ADMIN_PASSCODE = "0968697111";
 </script>
 
 <header class="header">
@@ -380,7 +372,7 @@
     </div>
     <div class="header-actions">
       <button class="btn-header" onclick="openCourseModal()">換球場</button>
-      <button class="btn-header gold" onclick="openBookingModal()">預約檢測</button>
+      <button class="btn-header gold" onclick="openBookingModal()">📅 預約課程</button>
     </div>
   </div>
   <div class="control-bar">
@@ -406,7 +398,8 @@
     </div>
     <div class="upload-row">
       <input type="text" id="studentNameInput" class="input-dark" placeholder="請輸入學員姓名（例：王小明）" onchange="saveStudentName(this.value)" />
-      <button class="btn-upload" id="btnUploadCloud" onclick="uploadRoundToCoach()">📤 上傳給申教練</button>
+      <button class="btn-upload" id="btnUploadCloud" onclick="uploadRoundToCoach()">📤 上傳成績</button>
+      <button class="btn-upload" style="background:var(--gold);" onclick="openBookingModal()">📅 預約表單</button>
     </div>
   </div>
 
@@ -496,7 +489,7 @@
     <div class="card" style="background:#fffbeb; border-color:#fde68a;">
       <div class="card-title" style="color:#92400e;"><span>🤖 申教練 AI 練球處方箋</span></div>
       <p id="aiCoachAdvice" style="font-size:13px; color:#78350f; line-height:1.6;"></p>
-      <button onclick="openBookingModal()" style="margin-top:10px; width:100%; background:var(--gold); color:#fff; border:none; padding:10px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer;">帶這份 SG 報告預約申教練 Foresight 檢測 →</button>
+      <button onclick="openBookingModal()" style="margin-top:10px; width:100%; background:var(--gold); color:#fff; border:none; padding:10px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer;">📅 帶這份 SG 報告線上預約申教練課程 →</button>
     </div>
   </section>
 
@@ -530,7 +523,7 @@
   <section id="tab-coach" class="hidden">
     <div class="card" id="coachLockCard">
       <div class="card-title"><span>🔒 申教練雲端學員管理後台</span></div>
-      <p style="font-size:13px; color:var(--text-sub); margin-bottom:10px;">請輸入教練管理密碼以檢視所有學員上傳的 18 洞 SG 數據與短板報告。</p>
+      <p style="font-size:13px; color:var(--text-sub); margin-bottom:10px;">請輸入教練管理密碼以檢視所有學員上傳的 18 洞 SG 數據與最新課程預約名單。</p>
       <div style="display:flex; gap:8px;">
         <input type="password" id="coachPassInput" class="dist-input" style="font-size:15px;" placeholder="輸入教練密碼" />
         <button class="btn-main" onclick="unlockCoachPanel()">解鎖後台</button>
@@ -540,23 +533,34 @@
     <div id="coachDashboard" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>⚙️ Google 試算表雲端連線設定</span>
-          <button onclick="fetchCoachCloudRecords()" style="background:var(--primary); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🔄 重新整理名單</button>
+          <span>⚙️ 雲端資料同步控制</span>
+          <button onclick="fetchCoachCloudRecords()" style="background:var(--primary); color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🔄 立即重新整理</button>
         </div>
-        <p style="font-size:12px; color:var(--text-sub); margin-bottom:6px;">已預設綁定您的 Google Apps Script 雲端接收站（如需更換可於下方修改）：</p>
         <div style="display:flex; gap:6px;">
           <input type="text" id="customApiUrlInput" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12px;" placeholder="https://script.google.com/macros/s/.../exec" />
           <button onclick="saveCustomApiUrl()" style="background:var(--navy); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">儲存網址</button>
         </div>
       </div>
 
+      <!-- 最新預約名單卡片 -->
+      <div class="card" style="border-color:#fde68a; background:#fffbeb;">
+        <div class="card-title" style="color:#92400e;">
+          <span>📅 學員最新課程預約名單</span>
+          <span id="coachBookingCount" style="font-size:12px; color:#b45309;">共 0 筆</span>
+        </div>
+        <div id="coachBookingsContainer">
+          <p style="font-size:13px; color:#78350f; text-align:center; padding:12px 0;">正在載入預約名單...</p>
+        </div>
+      </div>
+
+      <!-- 學員 SG 成績卡片 -->
       <div class="card">
         <div class="card-title">
-          <span>📋 學員最新上傳成績總覽</span>
+          <span>📋 學員最新上傳 SG 成績</span>
           <span id="coachRecordCount" style="font-size:12px; color:var(--primary);">共 0 筆</span>
         </div>
         <div id="coachRecordsContainer">
-          <p style="font-size:13px; color:var(--text-muted); text-align:center; padding:20px 0;">點擊上方「重新整理名單」載入學員雲端數據</p>
+          <p style="font-size:13px; color:var(--text-muted); text-align:center; padding:16px 0;">點擊上方「立即重新整理」載入學員雲端數據</p>
         </div>
       </div>
     </div>
@@ -583,30 +587,41 @@
   </div>
 </div>
 
-<!-- 申教練預約彈窗 -->
+<!-- 申教練線上預約表單彈窗 -->
 <div class="modal-backdrop" id="bookingModal">
   <div class="modal-box">
     <div class="card-title">
-      <span>🏆 申教練｜頂級 Foresight 資料檢測預約</span>
+      <span>🏆 申教練｜頂級 Foresight 資料檢測預約表單</span>
       <button onclick="closeModal('bookingModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
     </div>
-    <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px; font-size:13px;">
+    <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px; font-size:12.5px;">
       <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">台中地區｜Foresight 合作專業教練（申教練）</div>
-      <div style="margin-bottom:6px;">• <strong>單堂專屬資料檢測</strong>：<strong>NT$ 2,500 / 堂</strong>（針對 SG 弱項進行彈道、桿面與起飛角精準檢測）</div>
-      <div style="margin-bottom:8px;">• <strong>十堂完整數據優化課程</strong>：<strong>NT$ 20,000 / 10堂</strong>（系統化動作調整與下場距離階梯建立）</div>
-      <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
+      <div style="margin-bottom:4px;">• <strong>單堂專屬資料檢測</strong>：<strong>NT$ 2,500 / 堂</strong>（專屬於揮桿與彈道數據檢測）</div>
+      <div style="margin-bottom:8px;">• <strong>十堂完整優化課程</strong>：<strong>NT$ 20,000 / 10堂</strong>（系統化動作調整與距離階梯建立）</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:6px 10px; border-radius:8px; border:1px solid var(--border);">
         <span>LINE / 預約專線：<strong>0968697111</strong></span>
-        <button onclick="copyCoachPhone()" style="background:var(--primary); color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">複製號碼</button>
+        <button onclick="copyCoachPhone()" style="background:var(--primary); color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">複製號碼</button>
       </div>
     </div>
-    <div style="display:grid; gap:8px; font-size:13px;">
-      <input type="text" id="bookName" placeholder="您的姓名" style="padding:10px; border:1px solid var(--border); border-radius:8px;" />
-      <input type="text" id="bookContact" placeholder="聯絡電話或 LINE ID" style="padding:10px; border:1px solid var(--border); border-radius:8px;" />
-      <select id="bookPlan" style="padding:10px; border:1px solid var(--border); border-radius:8px;">
-        <option value="單堂資料檢測 (NT$ 2,500)">單堂專屬資料檢測 (NT$ 2,500)</option>
-        <option value="十堂完整優化課程 (NT$ 20,000)">十堂完整數據優化課程 (NT$ 20,000)</option>
+
+    <div>
+      <label class="form-label">1. 學員姓名 *</label>
+      <input type="text" id="bookName" class="form-field" placeholder="請輸入您的姓名" />
+
+      <label class="form-label">2. 聯絡電話或 LINE ID *</label>
+      <input type="text" id="bookContact" class="form-field" placeholder="方便申教練聯繫確認時段的電話或 LINE ID" />
+
+      <label class="form-label">3. 選擇預約方案 *</label>
+      <select id="bookPlan" class="form-field">
+        <option value="單堂專屬資料檢測 (NT$ 2,500)">單堂專屬資料檢測 (NT$ 2,500)</option>
+        <option value="十堂完整優化課程 (NT$ 20,000)">十堂完整優化課程 (NT$ 20,000)</option>
       </select>
-      <button onclick="copyBookingMessage()" style="background:var(--green); color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; font-size:14px; cursor:pointer;">📋 複製預約單並夾帶 SG 報告傳給申教練</button>
+
+      <label class="form-label">4. 希望預約時段與備註（選填）</label>
+      <textarea id="bookTimeNote" class="form-field" rows="2" placeholder="例：本週六下午 2 點後，想先檢測一號木與鐵桿距離落差"></textarea>
+
+      <button id="btnSubmitBooking" onclick="submitBookingToCloud()" style="width:100%; background:var(--primary); color:#fff; border:none; padding:13px; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer; margin-bottom:8px;">✅ 送出預約表單給申教練</button>
+      <button onclick="copyBookingMessage()" style="width:100%; background:#e2e8f0; color:var(--navy); border:none; padding:10px; border-radius:10px; font-weight:700; font-size:12.5px; cursor:pointer;">📋 同時複製預約文字貼到 LINE</button>
     </div>
   </div>
 </div>
@@ -742,7 +757,7 @@
       badge.textContent = "🟢 雲端已連線";
       badge.style.color = "#6ee7b7";
     } else {
-      badge.textContent = "🟡 本機模式（未綁定試算表網址）";
+      badge.textContent = "🟡 本機模式";
       badge.style.color = "#fde68a";
     }
   }
@@ -963,7 +978,7 @@
         selectHole(state.currentHole + 1);
       } else {
         renderAll();
-        alert("🎉 恭喜完成 18 洞！可點擊上方「上傳給申教練」或切換至「SG分析」查看完整報告。");
+        alert("🎉 恭喜完成 18 洞！可點擊上方「上傳成績」或「預約表單」傳送給申教練。");
       }
       return;
     }
@@ -1021,11 +1036,12 @@
     rec.start();
   }
 
+  // Upload SG Round to Cloud
   async function uploadRoundToCoach() {
     const apiUrl = getActiveApiUrl();
     const studentName = document.getElementById("studentNameInput").value.trim();
     if (!studentName) {
-      alert("請先輸入學員姓名，再點擊上傳給申教練！");
+      alert("請先輸入學員姓名，再點擊上傳成績！");
       document.getElementById("studentNameInput").focus();
       return;
     }
@@ -1036,6 +1052,7 @@
     const weakness = sortedBuckets.length > 0 ? `${sortedBuckets[0].label} (${fmtSG(sortedBuckets[0].sum)})` : "數據累積中";
 
     const payload = {
+      type: "sg_round",
       studentName,
       gender: state.gender,
       benchmark: state.benchmark,
@@ -1067,7 +1084,51 @@
       alert("上傳失敗，請確認網路連線是否正常。");
     } finally {
       btn.disabled = false;
-      btn.textContent = "📤 上傳給申教練";
+      btn.textContent = "📤 上傳成績";
+    }
+  }
+
+  // Submit Booking Form to Cloud
+  async function submitBookingToCloud() {
+    const apiUrl = getActiveApiUrl();
+    const name = document.getElementById("bookName").value.trim();
+    const contact = document.getElementById("bookContact").value.trim();
+    const plan = document.getElementById("bookPlan").value;
+    const preferredTime = document.getElementById("bookTimeNote").value.trim();
+
+    if (!name || !contact) {
+      alert("請填寫「學員姓名」與「聯絡電話或 LINE ID」，方便申教練與您聯繫！");
+      return;
+    }
+
+    const m = computeFullMetrics();
+    const sgSummary = `完賽${m.completedHoles}洞｜總桿${m.totalStrokes}｜總SG ${fmtSG(m.sgTotal)} (OTT ${fmtSG(m.sgOTT)} / APP ${fmtSG(m.sgAPP)} / ARG ${fmtSG(m.sgARG)} / PUTT ${fmtSG(m.sgPUTT)})`;
+
+    const btn = document.getElementById("btnSubmitBooking");
+    btn.disabled = true;
+    btn.textContent = "正在送出預約單...";
+
+    try {
+      await fetch(apiUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          type: "booking",
+          name,
+          contact,
+          plan,
+          preferredTime,
+          sgSummary
+        })
+      });
+      alert(`🎉 預約表單已成功送出！申教練收到通知後將盡快與您聯繫確認時段（專線：0968697111）。`);
+      closeModal("bookingModal");
+    } catch (e) {
+      alert("送出失敗，請檢查網路連線或直接複製文字傳 LINE 給申教練 (0968697111)。");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✅ 送出預約表單給申教練";
     }
   }
 
@@ -1085,14 +1146,37 @@
   async function fetchCoachCloudRecords() {
     const apiUrl = getActiveApiUrl();
     const container = document.getElementById("coachRecordsContainer");
-    container.innerHTML = `<p style="color:var(--text-sub); font-size:13px; text-align:center; padding:16px;">正在從 Google 試算表讀取最新學員數據...</p>`;
+    const bookContainer = document.getElementById("coachBookingsContainer");
+    container.innerHTML = `<p style="color:var(--text-sub); font-size:13px; text-align:center; padding:16px;">正在從雲端讀取學員成績...</p>`;
+    bookContainer.innerHTML = `<p style="color:#78350f; font-size:13px; text-align:center; padding:12px;">正在讀取預約名單...</p>`;
+
     try {
       const res = await fetch(apiUrl);
       const json = await res.json();
       const records = json.records || [];
+      const bookings = json.bookings || [];
+
+      document.getElementById("coachBookingCount").textContent = `共 ${bookings.length} 筆`;
+      if (bookings.length === 0) {
+        bookContainer.innerHTML = `<p style="color:#92400e; font-size:12px; text-align:center; padding:10px;">目前尚無線上預約表單紀錄。</p>`;
+      } else {
+        bookContainer.innerHTML = bookings.map(b => `
+          <div style="background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:14px; color:var(--navy);">${b.name}</strong>
+              <span style="font-size:11px; color:var(--text-muted);">${b.time || ""}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--primary); font-weight:800; margin-bottom:2px;">方案：${b.plan}</div>
+            <div style="font-size:12px; color:var(--text-main); margin-bottom:2px;">聯絡/LINE：<strong>${b.contact}</strong></div>
+            ${b.preferredTime ? `<div style="font-size:12px; color:var(--text-sub); margin-bottom:2px;">希望時段/備註：${b.preferredTime}</div>` : ""}
+            <div style="font-size:11px; color:#b45309; background:#fef3c7; padding:4px 6px; border-radius:6px; margin-top:4px;">${b.sgSummary || ""}</div>
+          </div>
+        `).join("");
+      }
+
       document.getElementById("coachRecordCount").textContent = `共 ${records.length} 筆`;
       if (records.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:16px;">目前尚無學員上傳紀錄。</p>`;
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:16px;">目前尚無學員上傳 SG 成績。</p>`;
         return;
       }
       window._coachRecordsCache = records;
@@ -1120,7 +1204,7 @@
         </div>
       `).join("");
     } catch (err) {
-      container.innerHTML = `<p style="color:var(--red); font-size:13px; text-align:center; padding:16px;">讀取失敗，請確認 Apps Script 部署權限已設為「所有人」。</p>`;
+      container.innerHTML = `<p style="color:var(--red); font-size:13px; text-align:center; padding:16px;">讀取失敗，請確認 Apps Script 已重新部署新版本。</p>`;
     }
   }
 
@@ -1386,7 +1470,8 @@
     const name = document.getElementById("bookName").value || "學員";
     const contact = document.getElementById("bookContact").value || "未填";
     const plan = document.getElementById("bookPlan").value;
-    const text = `申教練您好，我想預約課程！\n• 姓名：${name}\n• 聯絡/LINE：${contact}\n• 預約方案：${plan}\n• 近期下場SG摘要：總桿${m.totalStrokes}桿 (OTT ${fmtSG(m.sgOTT)} / APP ${fmtSG(m.sgAPP)} / ARG ${fmtSG(m.sgARG)} / PUTT ${fmtSG(m.sgPUTT)})`;
+    const note = document.getElementById("bookTimeNote").value || "無";
+    const text = `申教練您好，我想預約課程！\n• 姓名：${name}\n• 聯絡/LINE：${contact}\n• 預約方案：${plan}\n• 希望時段與備註：${note}\n• 近期下場SG摘要：總桿${m.totalStrokes}桿 (OTT ${fmtSG(m.sgOTT)} / APP ${fmtSG(m.sgAPP)} / ARG ${fmtSG(m.sgARG)} / PUTT ${fmtSG(m.sgPUTT)})`;
     navigator.clipboard.writeText(text);
     alert("已複製完整預約申請訊息！請直接貼到申教練 LINE (0968697111) 敲定時間。");
   }
