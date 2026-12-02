@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>申教練SG｜高爾夫專業數據分析與雲端預約系統</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -124,10 +125,32 @@
       margin-bottom: 12px;
       border: 1px solid #334155;
     }
+    .google-login-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16,185,129,0.18);
+      border: 1px solid rgba(16,185,129,0.4);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+    .user-pill img { width: 22px; height: 22px; border-radius: 50%; }
     .upload-row {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
       flex-wrap: wrap;
     }
     .input-dark {
@@ -146,9 +169,9 @@
       background: #10b981;
       color: #fff;
       border: none;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -357,6 +380,7 @@
 <body>
 
 <script>
+  const GOOGLE_CLIENT_ID = "192877271977-lv3jvlj44oj94un1pjm9o8ah404pmkff.apps.googleusercontent.com";
   const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbwLltLRJFdSLcbsAKQnNpzKjaNvsPVC1HH3KxD3xKF0w4td7f7G4rtkfyRRoY1uQWQ5/exec";
   const COACH_ADMIN_PASSCODE = "0968697111";
 </script>
@@ -390,14 +414,20 @@
 </header>
 
 <main class="container">
-  <!-- 學員一鍵上傳雲端列 -->
+  <!-- Google 登入與雲端上傳列 -->
   <div class="upload-bar">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:13px; font-weight:800; color:#6ee7b7;">☁️ 學員成績雲端同步（申教練即時檢視）</span>
+    <div class="google-login-box">
+      <div id="googleBtnContainer"></div>
+      <div id="loggedUserDisplay" class="hidden user-pill">
+        <img id="userAvatarImg" src="" alt="" />
+        <span id="userNameBadge">已登入</span>
+        <button onclick="signOutGoogle()" style="background:none; border:none; color:#fca5a5; font-size:11px; font-weight:700; cursor:pointer; margin-left:4px;">登出</button>
+      </div>
       <span id="cloudStatusBadge" style="font-size:11px; color:#6ee7b7;">🟢 雲端已連線</span>
     </div>
+
     <div class="upload-row">
-      <input type="text" id="studentNameInput" class="input-dark" placeholder="請輸入學員姓名（例：王小明）" onchange="saveStudentName(this.value)" />
+      <input type="text" id="studentNameInput" class="input-dark" placeholder="登入自動帶入或手動輸入姓名" onchange="saveStudentName(this.value)" />
       <button class="btn-upload" id="btnUploadCloud" onclick="uploadRoundToCoach()">📤 上傳成績</button>
       <button class="btn-upload" style="background:var(--gold);" onclick="openBookingModal()">📅 預約表單</button>
     </div>
@@ -608,7 +638,7 @@
       <label class="form-label">1. 學員姓名 *</label>
       <input type="text" id="bookName" class="form-field" placeholder="請輸入您的姓名" />
 
-      <label class="form-label">2. 聯絡電話或 LINE ID *</label>
+      <label class="form-label">2. 聯絡電話或 LINE ID / Email *</label>
       <input type="text" id="bookContact" class="form-field" placeholder="方便申教練聯繫確認時段的電話或 LINE ID" />
 
       <label class="form-label">3. 選擇預約方案 *</label>
@@ -674,6 +704,7 @@
     gender: "men",
     benchmark: "scratch",
     studentName: "",
+    googleUser: null,
     courseIndex: 0,
     currentHole: 0,
     selectedLie: "tee",
@@ -682,6 +713,73 @@
     history: [],
     customApiUrl: ""
   };
+
+  // Google Sign-In JWT Decoder & Handler
+  function parseJwt(token) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function handleGoogleCredentialResponse(response) {
+    const payload = parseJwt(response.credential);
+    if (!payload) return;
+    state.googleUser = {
+      name: payload.name || "",
+      email: payload.email || "",
+      picture: payload.picture || ""
+    };
+    if (!state.studentName && state.googleUser.name) {
+      state.studentName = state.googleUser.name;
+    }
+    saveState();
+    updateGoogleLoginUI();
+  }
+
+  function signOutGoogle() {
+    state.googleUser = null;
+    saveState();
+    updateGoogleLoginUI();
+  }
+
+  function updateGoogleLoginUI() {
+    const btnBox = document.getElementById("googleBtnContainer");
+    const userBox = document.getElementById("loggedUserDisplay");
+    if (state.googleUser && state.googleUser.email) {
+      btnBox.classList.add("hidden");
+      userBox.classList.remove("hidden");
+      document.getElementById("userAvatarImg").src = state.googleUser.picture || "";
+      document.getElementById("userNameBadge").textContent = `${state.googleUser.name} (${state.googleUser.email})`;
+      if (!document.getElementById("studentNameInput").value) {
+        document.getElementById("studentNameInput").value = state.googleUser.name;
+      }
+    } else {
+      btnBox.classList.remove("hidden");
+      userBox.classList.add("hidden");
+    }
+  }
+
+  function initGoogleSignIn() {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("googleBtnContainer"),
+        { theme: "outline", size: "medium", shape: "pill", text: "signin_with" }
+      );
+    } else {
+      setTimeout(initGoogleSignIn, 500);
+    }
+  }
 
   function getActiveApiUrl() {
     return (state.customApiUrl && state.customApiUrl.trim()) || DEFAULT_CLOUD_API_URL;
@@ -729,6 +827,7 @@
     }
     document.getElementById("studentNameInput").value = state.studentName || "";
     document.getElementById("customApiUrlInput").value = state.customApiUrl || DEFAULT_CLOUD_API_URL;
+    updateGoogleLoginUI();
     updateCloudStatusUI();
   }
 
@@ -1038,9 +1137,10 @@
 
   async function uploadRoundToCoach() {
     const apiUrl = getActiveApiUrl();
-    const studentName = document.getElementById("studentNameInput").value.trim();
-    if (!studentName) {
-      alert("請先輸入學員姓名，再點擊上傳成績！");
+    const rawName = document.getElementById("studentNameInput").value.trim();
+    const displayName = state.googleUser ? `${rawName || state.googleUser.name} (${state.googleUser.email})` : rawName;
+    if (!displayName) {
+      alert("請先登入 Google 帳號或輸入學員姓名，再點擊上傳成績！");
       document.getElementById("studentNameInput").focus();
       return;
     }
@@ -1052,7 +1152,7 @@
 
     const payload = {
       type: "sg_round",
-      studentName,
+      studentName: displayName,
       gender: state.gender,
       benchmark: state.benchmark,
       courseName: course.name,
@@ -1078,7 +1178,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      alert(`✅ 已成功將「${studentName}」的 SG 成績上傳給申教練！`);
+      alert(`✅ 已成功將「${displayName}」的 SG 成績上傳給申教練！`);
     } catch (err) {
       alert("上傳失敗，請確認網路連線是否正常。");
     } finally {
@@ -1442,7 +1542,10 @@
   }
 
   function openBookingModal() {
-    document.getElementById("bookName").value = state.studentName || "";
+    document.getElementById("bookName").value = state.studentName || (state.googleUser ? state.googleUser.name : "");
+    if (state.googleUser && state.googleUser.email && !document.getElementById("bookContact").value) {
+      document.getElementById("bookContact").value = state.googleUser.email;
+    }
     document.getElementById("bookingModal").classList.add("open");
   }
 
@@ -1487,6 +1590,7 @@
 
   loadState();
   renderAll();
+  window.onload = initGoogleSignIn;
 </script>
 </body>
 </html>
